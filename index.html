@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐱 芝麻 & 汤圆 - 互动小游戏</title>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f3f7fd;
+            --card-bg: #ffffff;
+            --card-shadow: rgba(155, 175, 200, 0.15);
+            --btn-feed-bg: #f3f6fc;
+            --btn-feed-hover: #e8eff9;
+            --btn-pet-bg: #f2f4f8;
+            --btn-pet-hover: #e6ecf5;
+            --btn-text: #4a5568;
+            --mood-badge-bg: #e8f0fa;
+            --mood-badge-text: #5b7daa;
+            --float-plus1: #6b8cae;
+            --float-plus2: #7b9cc4;
+            --float-plus3: #5a7da8;
+            --border-radius-card: 24px;
+            --border-radius-btn: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            background-image:
+                radial-gradient(ellipse at 20% 30%, rgba(180, 200, 225, 0.25) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 60%, rgba(170, 195, 220, 0.20) 0%, transparent 55%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'ZCOOL KuaiLe', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 20px;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 780px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .header .title {
+            font-size: 2.2rem;
+            color: #4a5568;
+            letter-spacing: 0.04em;
+        }
+
+        .cards-wrapper {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cat-card {
+            flex: 1;
+            min-width: 260px;
+            max-width: 360px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius-card);
+            padding: 24px 18px 20px;
+            box-shadow: 0 8px 30px var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: box-shadow 0.2s, transform 0.2s;
+            position: relative;
+            border-top: 4px solid #c4d4e8;
+        }
+        .cat-card:hover {
+            box-shadow: 0 14px 38px rgba(155, 175, 200, 0.22);
+            transform: translateY(-2px);
+        }
+
+        .cat-display {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .mood-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--mood-badge-bg);
+            color: var(--mood-badge-text);
+            font-size: 0.9rem;
+            padding: 5px 14px;
+            border-radius: 20px;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2;
+            box-shadow: 0 2px 8px rgba(140, 160, 190, 0.10);
+        }
+        .mood-badge.pulse {
+            animation: badgePulse 0.5s ease-in-out;
+        }
+        @keyframes badgePulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            30% {
+                transform: scale(1.15);
+            }
+            60% {
+                transform: scale(0.94);
+            }
+        }
+
+        .level-tag {
+            font-size: 0.7rem;
+            color: #8a9bb5;
+            letter-spacing: 0.05em;
+            background: #f3f6fc;
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-top: -2px;
+        }
+
+        .cat-image-wrapper {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle, rgba(150, 175, 200, 0.08) 0%, transparent 70%);
+        }
+        .cat-image {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.06));
+            will-change: transform;
+        }
+        .cat-image.bounce-anim {
+            animation: catBounce 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .cat-image.shake-anim {
+            animation: catShake 0.45s ease-in-out;
+        }
+        @keyframes catBounce {
+            0%,
+            100% {
+                transform: scale(1) translateY(0);
+            }
+            25% {
+                transform: scale(1.15) translateY(-6px);
+            }
+            55% {
+                transform: scale(0.92) translateY(2px);
+            }
+            75% {
+                transform: scale(1.03) translateY(-1px);
+            }
+        }
+        @keyframes catShake {
+            0%,
+            100% {
+                transform: translateX(0) rotate(0);
+            }
+            15% {
+                transform: translateX(-7px) rotate(-3deg);
+            }
+            30% {
+                transform: translateX(7px) rotate(3deg);
+            }
+            45% {
+                transform: translateX(-5px) rotate(-2deg);
+            }
+            60% {
+                transform: translateX(4px) rotate(2deg);
+            }
+            75% {
+                transform: translateX(-2px) rotate(-1deg);
+            }
+            90% {
+                transform: translateX(1px) rotate(0.5deg);
+            }
+        }
+
+        .cat-name {
+            font-size: 1.1rem;
+            color: #4a5568;
+            letter-spacing: 0.04em;
+        }
+        .cat-name .love-heart {
+            display: none;
+            margin-left: 4px;
+            font-size: 0.9rem;
+        }
+        .cat-name .love-heart.show {
+            display: inline;
+        }
+
+        .floating-texts-container {
+            position: absolute;
+            top: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            z-index: 10;
+            width: 100%;
+            height: 60px;
+        }
+        .floating-text {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-weight: bold;
+            font-size: 1.3rem;
+            white-space: nowrap;
+            animation: floatUp 1.3s ease-out forwards;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+        .floating-text.plus1 {
+            color: var(--float-plus1);
+        }
+        .floating-text.plus2 {
+            color: var(--float-plus2);
+            font-size: 1.5rem;
+        }
+        .floating-text.plus3 {
+            color: var(--float-plus3);
+            font-size: 1.6rem;
+        }
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0) scale(0.7);
+            }
+            20% {
+                transform: translateX(-50%) translateY(-6px) scale(1.15);
+            }
+            50% {
+                opacity: 0.9;
+                transform: translateX(-50%) translateY(-20px) scale(1.05);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-48px) scale(0.8);
+            }
+        }
+
+        .actions-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .action-group-label {
+            font-size: 0.75rem;
+            color: #8a9bb5;
+            text-align: center;
+            letter-spacing: 0.05em;
+        }
+        .btn-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            font-family: 'ZCOOL KuaiLe', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-size: 0.85rem;
+            padding: 8px 12px;
+            border-radius: var(--border-radius-btn);
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+            outline: none;
+            background: var(--btn-feed-bg);
+            color: var(--btn-text);
+            box-shadow: 0 2px 6px rgba(155, 175, 200, 0.08);
+        }
+        .btn:hover {
+            background: var(--btn-feed-hover);
+            transform: translateY(-1px);
+        }
+        .btn:active {
+            transform: scale(0.94);
+            background: #dce6f2;
+        }
+        .btn-pet {
+            background: var(--btn-pet-bg);
+        }
+        .btn-pet:hover {
+            background: var(--btn-pet-hover);
+        }
+        .btn-pet:active {
+            background: #d8e0ed;
+        }
+
+        .hint-text {
+            font-size: 0.7rem;
+            color: #b0bec5;
+            text-align: center;
+            min-height: 18px;
+            letter-spacing: 0.03em;
+            transition: color 0.3s;
+        }
+        .hint-text.fade-in {
+            color: #8a9bb5;
+            animation: hintFade 1.8s ease-out forwards;
+        }
+        @keyframes hintFade {
+            0% {
+                opacity: 0;
+                transform: translateY(3px);
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0.3;
+            }
+        }
+
+        .divider-dots {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+            margin: 2px 0;
+        }
+        .divider-dots span {
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #c8d6e5;
+        }
+
+        .footer-row {
+            text-align: center;
+            margin-top: 18px;
+        }
+        .btn-reset {
+            font-family: 'ZCOOL KuaiLe', 'PingFang SC', sans-serif;
+            font-size: 0.8rem;
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: 2px solid #c8d6e5;
+            background: transparent;
+            color: #8a9bb5;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .btn-reset:hover {
+            background: #f3f6fc;
+            border-color: #b0c4d8;
+            color: #5b7daa;
+        }
+        .btn-reset:active {
+            transform: scale(0.94);
+        }
+
+        /* ---------- 弹窗 ---------- */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(235, 242, 250, 0.8);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            animation: fadeInOverlay 0.25s ease-out;
+        }
+        @keyframes fadeInOverlay {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .popup-dialog {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 28px 22px 22px;
+            max-width: 340px;
+            width: 85%;
+            text-align: center;
+            box-shadow: 0 16px 36px rgba(140, 160, 190, 0.18);
+            position: relative;
+        }
+        .popup-dialog .popup-cat-img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 10px;
+            border-radius: 16px;
+        }
+        .popup-dialog .popup-cat-images {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .popup-dialog .popup-cat-images img {
+            width: 65px;
+            height: 65px;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+        .popup-dialog .popup-title {
+            font-size: 1.3rem;
+            color: #5b7daa;
+            margin-bottom: 8px;
+            letter-spacing: 0.04em;
+        }
+        .popup-dialog .popup-message {
+            font-size: 0.95rem;
+            color: #4a5568;
+            line-height: 1.7;
+            margin-bottom: 16px;
+            letter-spacing: 0.03em;
+        }
+        .popup-dialog .popup-btns {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .popup-btn {
+            font-family: 'ZCOOL KuaiLe', 'PingFang SC', sans-serif;
+            font-size: 0.85rem;
+            padding: 8px 22px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            transition: all 0.15s;
+            outline: none;
+        }
+        .popup-btn-primary {
+            background: #e8f0fa;
+            color: #5b7daa;
+        }
+        .popup-btn-primary:hover {
+            background: #d8e4f2;
+        }
+        .popup-btn-secondary {
+            background: #f2f4f8;
+            color: #7b8da0;
+        }
+        .popup-btn-secondary:hover {
+            background: #e6ecf5;
+        }
+
+        @media (max-width: 600px) {
+            .cards-wrapper {
+                flex-direction: column;
+                align-items: center;
+                gap: 16px;
+            }
+            .cat-card {
+                max-width: 100%;
+                width: 100%;
+                padding: 20px 14px 16px;
+            }
+            .cat-image {
+                width: 75px;
+                height: 75px;
+            }
+            .cat-image-wrapper {
+                width: 100px;
+                height: 100px;
+            }
+            .btn {
+                font-size: 0.78rem;
+                padding: 7px 10px;
+            }
+            .popup-dialog .popup-cat-images img {
+                width: 50px;
+                height: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+            <div class="title">🐾 芝麻 & 汤圆 🐾</div>
+        </div>
+
+        <div class="cards-wrapper">
+            <!-- 芝麻卡片 -->
+            <div class="cat-card" id="sesameCard">
+                <div class="cat-display" id="sesameDisplay">
+                    <div class="floating-texts-container" id="sesameFloatingContainer"></div>
+                    <div class="mood-badge" id="sesameMoodBadge">💖 0</div>
+                    <div class="level-tag" id="sesameLevelTag">陌生</div>
+                    <div class="cat-image-wrapper">
+                        <img class="cat-image" id="sesameImage" src="https://s41.ax1x.com/2026/07/07/pmDC6QP.png" alt="芝麻">
+                    </div>
+                    <div class="cat-name">芝麻<span class="love-heart" id="sesameHeart">❤️</span></div>
+                </div>
+                <div class="divider-dots"><span></span><span></span><span></span></div>
+                <div class="actions-section">
+                    <div class="action-group-label">🍽️ 喂食</div>
+                    <div class="btn-row">
+                        <button class="btn" onclick="feed('sesame','kibble')">🍙 猫粮</button>
+                        <button class="btn" onclick="feed('sesame','treat')">🍪 猫条</button>
+                        <button class="btn" onclick="feed('sesame','can')">🍖 罐头</button>
+                    </div>
+                    <div class="action-group-label">🤚 抚摸</div>
+                    <div class="btn-row">
+                        <button class="btn btn-pet" onclick="pet('sesame','head')">👆 摸头</button>
+                        <button class="btn btn-pet" onclick="pet('sesame','chin')">👇 摸下巴</button>
+                        <button class="btn btn-pet" onclick="pet('sesame','butt')">✋ 拍屁股</button>
+                    </div>
+                    <div class="hint-text" id="sesameHint"></div>
+                </div>
+            </div>
+
+            <!-- 汤圆卡片 -->
+            <div class="cat-card" id="tangyuanCard">
+                <div class="cat-display" id="tangyuanDisplay">
+                    <div class="floating-texts-container" id="tangyuanFloatingContainer"></div>
+                    <div class="mood-badge" id="tangyuanMoodBadge">💖 0</div>
+                    <div class="level-tag" id="tangyuanLevelTag">陌生</div>
+                    <div class="cat-image-wrapper">
+                        <img class="cat-image" id="tangyuanImage" src="https://s41.ax1x.com/2026/07/07/pmDCgL8.png" alt="汤圆">
+                    </div>
+                    <div class="cat-name">汤圆<span class="love-heart" id="tangyuanHeart">❤️</span></div>
+                </div>
+                <div class="divider-dots"><span></span><span></span><span></span></div>
+                <div class="actions-section">
+                    <div class="action-group-label">🍽️ 喂食</div>
+                    <div class="btn-row">
+                        <button class="btn" onclick="feed('tangyuan','kibble')">🍙 猫粮</button>
+                        <button class="btn" onclick="feed('tangyuan','treat')">🍪 猫条</button>
+                        <button class="btn" onclick="feed('tangyuan','can')">🍖 罐头</button>
+                    </div>
+                    <div class="action-group-label">🤚 抚摸</div>
+                    <div class="btn-row">
+                        <button class="btn btn-pet" onclick="pet('tangyuan','head')">👆 摸头</button>
+                        <button class="btn btn-pet" onclick="pet('tangyuan','chin')">👇 摸下巴</button>
+                        <button class="btn btn-pet" onclick="pet('tangyuan','butt')">✋ 拍屁股</button>
+                    </div>
+                    <div class="hint-text" id="tangyuanHint"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-row">
+            <button class="btn-reset" id="resetBtn">🔄 重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 图片配置 ----------
+            const IMG_SESAME_MAIN = 'https://s41.ax1x.com/2026/07/07/pmDC6QP.png';
+            const IMG_TANGYUAN_MAIN = 'https://s41.ax1x.com/2026/07/07/pmDCgL8.png';
+
+            // 芝麻各阶段弹窗图片
+            const IMG_SESAME_FAMILIAR = 'https://s41.ax1x.com/2026/07/07/pmDkLcR.png';
+            const IMG_SESAME_TRUST = 'https://s41.ax1x.com/2026/07/07/pmDkOj1.png';
+            const IMG_SESAME_LOVE = 'https://s41.ax1x.com/2026/07/07/pmDkjnx.png';
+            // 芝麻咬人图片
+            const IMG_SESAME_BITE = 'https://s41.ax1x.com/2026/07/07/pmDkb9J.png';
+
+            // ---------- 阶段定义 ----------
+            const LEVEL_ORDER = ['陌生', '熟悉', '信任', '喜欢'];
+            const LEVEL_THRESHOLDS = { '熟悉': 30, '信任': 60, '喜欢': 100 };
+
+            function getLevelFromMood(mood) {
+                if (mood >= 100) return '喜欢';
+                if (mood >= 60) return '信任';
+                if (mood >= 30) return '熟悉';
+                return '陌生';
+            }
+
+            function levelToNum(level) {
+                return LEVEL_ORDER.indexOf(level);
+            }
+
+            // ---------- localStorage 键名 ----------
+            const STORAGE_KEYS = {
+                mood: (cat) => cat + '_mood',
+                level: (cat) => cat + '_level',
+                doubleLove: 'double_love_shown',
+                buttCount: 'sesame_butt_count'
+            };
+
+            // ---------- 状态 ----------
+            let moods = { sesame: 0, tangyuan: 0 };
+            let unlockedLevels = { sesame: '陌生', tangyuan: '陌生' };
+            let doubleLoveShown = false;
+            let sesameButtCount = 0;
+
+            function loadState() {
+                const sm = localStorage.getItem(STORAGE_KEYS.mood('sesame'));
+                const tm = localStorage.getItem(STORAGE_KEYS.mood('tangyuan'));
+                const sl = localStorage.getItem(STORAGE_KEYS.level('sesame'));
+                const tl = localStorage.getItem(STORAGE_KEYS.level('tangyuan'));
+                const dl = localStorage.getItem(STORAGE_KEYS.doubleLove);
+                const bc = localStorage.getItem(STORAGE_KEYS.buttCount);
+
+                moods.sesame = sm ? parseInt(sm) : 0;
+                moods.tangyuan = tm ? parseInt(tm) : 0;
+                if (moods.sesame < 0) moods.sesame = 0;
+                if (moods.tangyuan < 0) moods.tangyuan = 0;
+
+                unlockedLevels.sesame = sl && LEVEL_ORDER.includes(sl) ? sl : '陌生';
+                unlockedLevels.tangyuan = tl && LEVEL_ORDER.includes(tl) ? tl : '陌生';
+                doubleLoveShown = dl === 'true';
+                sesameButtCount = bc ? parseInt(bc) : 0;
+                if (isNaN(sesameButtCount) || sesameButtCount < 0) sesameButtCount = 0;
+            }
+
+            function saveState() {
+                localStorage.setItem(STORAGE_KEYS.mood('sesame'), moods.sesame);
+                localStorage.setItem(STORAGE_KEYS.mood('tangyuan'), moods.tangyuan);
+                localStorage.setItem(STORAGE_KEYS.level('sesame'), unlockedLevels.sesame);
+                localStorage.setItem(STORAGE_KEYS.level('tangyuan'), unlockedLevels.tangyuan);
+                localStorage.setItem(STORAGE_KEYS.doubleLove, doubleLoveShown ? 'true' : 'false');
+                localStorage.setItem(STORAGE_KEYS.buttCount, sesameButtCount);
+            }
+
+            // ---------- 配置 ----------
+            const catConfig = {
+                sesame: {
+                    name: '芝麻',
+                    imageId: 'sesameImage',
+                    imageSrc: IMG_SESAME_MAIN,
+                    moodBadgeId: 'sesameMoodBadge',
+                    levelTagId: 'sesameLevelTag',
+                    heartId: 'sesameHeart',
+                    floatingContainerId: 'sesameFloatingContainer',
+                    hintId: 'sesameHint',
+                    petEffects: {
+                        head: { change: 1, label: '+1' },
+                        chin: { change: 2, label: '+2' },
+                        butt: { change: 0, label: null }
+                    },
+                    levelMessages: {
+                        '熟悉': '芝麻会从你身上走过去了',
+                        '信任': '芝麻觉得你值得信任，会守着你上厕所了',
+                        '喜欢': '芝麻想在你的床上一起睡觉！'
+                    },
+                    levelImages: {
+                        '熟悉': IMG_SESAME_FAMILIAR,
+                        '信任': IMG_SESAME_TRUST,
+                        '喜欢': IMG_SESAME_LOVE
+                    }
+                },
+                tangyuan: {
+                    name: '汤圆',
+                    imageId: 'tangyuanImage',
+                    imageSrc: IMG_TANGYUAN_MAIN,
+                    moodBadgeId: 'tangyuanMoodBadge',
+                    levelTagId: 'tangyuanLevelTag',
+                    heartId: 'tangyuanHeart',
+                    floatingContainerId: 'tangyuanFloatingContainer',
+                    hintId: 'tangyuanHint',
+                    petEffects: {
+                        head: { change: 0, label: null },
+                        chin: { change: 1, label: '+1' },
+                        butt: { change: 2, label: '+2' }
+                    },
+                    levelMessages: {
+                        '熟悉': '汤圆会坐在你旁边了',
+                        '信任': '汤圆觉得你不是坏人',
+                        '喜欢': '汤圆疯狂蹭你！！'
+                    },
+                    levelImages: {
+                        '熟悉': IMG_TANGYUAN_MAIN,
+                        '信任': IMG_TANGYUAN_MAIN,
+                        '喜欢': IMG_TANGYUAN_MAIN
+                    }
+                }
+            };
+
+            const feedEffects = {
+                kibble: { change: 0, label: null, name: '猫粮' },
+                treat: { change: 2, label: '+2', name: '猫条' },
+                can: { change: 3, label: '+3', name: '罐头' }
+            };
+            const tangyuanFeedEffects = {
+                kibble: { change: 0, label: null, name: '猫粮' },
+                treat: { change: 2, label: '+2', name: '猫条' },
+                can: { change: 1, label: '+1', name: '罐头' }
+            };
+
+            function getFeedEffect(catKey, foodType) {
+                if (catKey === 'tangyuan') return tangyuanFeedEffects[foodType];
+                return feedEffects[foodType];
+            }
+
+            const cooldowns = { sesame: 0, tangyuan: 0 };
+            const COOLDOWN_MS = 200;
+
+            // ---------- DOM 工具 ----------
+            function getEls(catKey) {
+                const cfg = catConfig[catKey];
+                return {
+                    image: document.getElementById(cfg.imageId),
+                    moodBadge: document.getElementById(cfg.moodBadgeId),
+                    levelTag: document.getElementById(cfg.levelTagId),
+                    heart: document.getElementById(cfg.heartId),
+                    floatingContainer: document.getElementById(cfg.floatingContainerId),
+                    hint: document.getElementById(cfg.hintId)
+                };
+            }
+
+            function isOnCooldown(catKey) {
+                return Date.now() - cooldowns[catKey] < COOLDOWN_MS;
+            }
+
+            function setCooldown(catKey) {
+                cooldowns[catKey] = Date.now();
+            }
+
+            function updateUI(catKey) {
+                const els = getEls(catKey);
+                const currentLevel = getLevelFromMood(moods[catKey]);
+                els.moodBadge.textContent = '💖 ' + moods[catKey];
+                els.levelTag.textContent = currentLevel;
+                if (currentLevel === '喜欢') {
+                    els.heart.classList.add('show');
+                } else {
+                    els.heart.classList.remove('show');
+                }
+            }
+
+            function refreshAllUI() {
+                updateUI('sesame');
+                updateUI('tangyuan');
+            }
+
+            function updateMood(catKey, change, floatLabel) {
+                if (change === 0) return;
+                moods[catKey] += change;
+                if (moods[catKey] < 0) moods[catKey] = 0;
+                if (moods[catKey] > 999) moods[catKey] = 999;
+
+                const els = getEls(catKey);
+                els.moodBadge.classList.remove('pulse');
+                void els.moodBadge.offsetWidth;
+                els.moodBadge.classList.add('pulse');
+                updateUI(catKey);
+                if (floatLabel) {
+                    spawnFloatingText(els.floatingContainer, floatLabel);
+                }
+                saveState();
+                checkLevelUp(catKey);
+                checkDoubleLove();
+            }
+
+            function spawnFloatingText(container, text) {
+                const span = document.createElement('span');
+                span.className = 'floating-text';
+                if (text === '+3') span.classList.add('plus3');
+                else if (text === '+2') span.classList.add('plus2');
+                else if (text === '+1') span.classList.add('plus1');
+                span.textContent = text;
+                const offset = (Math.random() - 0.5) * 28;
+                span.style.transform = 'translateX(calc(-50% + ' + offset + 'px))';
+                span.style.top = '4px';
+                container.appendChild(span);
+                setTimeout(function() {
+                    if (span.parentNode) span.remove();
+                }, 1300);
+            }
+
+            function checkLevelUp(catKey) {
+                const currentLevel = getLevelFromMood(moods[catKey]);
+                const unlockedLevel = unlockedLevels[catKey];
+                if (levelToNum(currentLevel) > levelToNum(unlockedLevel)) {
+                    let nextLevelIndex = levelToNum(unlockedLevel) + 1;
+                    while (nextLevelIndex <= levelToNum(currentLevel)) {
+                        const newLevel = LEVEL_ORDER[nextLevelIndex];
+                        unlockedLevels[catKey] = newLevel;
+                        saveState();
+                        showLevelUpPopup(catKey, newLevel);
+                        nextLevelIndex++;
+                    }
+                }
+            }
+
+            function checkDoubleLove() {
+                if (doubleLoveShown) return;
+                if (moods.sesame >= 100 && moods.tangyuan >= 100) {
+                    doubleLoveShown = true;
+                    saveState();
+                    showDoubleLovePopup();
+                }
+            }
+
+            // ---------- 弹窗系统 ----------
+            function closePopup(overlay) {
+                overlay.style.opacity = '0';
+                overlay.style.transition = 'opacity 0.2s';
+                setTimeout(function() { overlay.remove(); }, 200);
+            }
+
+            function createOverlay() {
+                const overlay = document.createElement('div');
+                overlay.className = 'popup-overlay';
+                document.body.appendChild(overlay);
+                return overlay;
+            }
+
+            function showLevelUpPopup(catKey, level) {
+                const cfg = catConfig[catKey];
+                const message = cfg.levelMessages[level] || '';
+                const imgSrc = cfg.levelImages[level] || cfg.imageSrc;
+                const overlay = createOverlay();
+                const dialog = document.createElement('div');
+                dialog.className = 'popup-dialog';
+                dialog.innerHTML =
+                    '<img class="popup-cat-img" src="' + imgSrc + '" alt="' + cfg.name + '">' +
+                    '<div class="popup-title">✨ ' + cfg.name + ' · ' + level + ' ✨</div>' +
+                    '<div class="popup-message">' + message + '</div>' +
+                    '<div class="popup-btns"><button class="popup-btn popup-btn-primary close-btn">知道啦</button></div>';
+                overlay.appendChild(dialog);
+                dialog.querySelector('.close-btn').addEventListener('click', function() { closePopup(overlay); });
+                overlay.addEventListener('click', function(e) { if (e.target === overlay) closePopup(overlay); });
+                setTimeout(function() { if (overlay.parentNode) closePopup(overlay); }, 3500);
+            }
+
+            function showDoubleLovePopup() {
+                const overlay = createOverlay();
+                const dialog = document.createElement('div');
+                dialog.className = 'popup-dialog';
+                dialog.innerHTML =
+                    '<div class="popup-cat-images">' +
+                    '<img src="' + IMG_SESAME_MAIN + '" alt="芝麻">' +
+                    '<img src="' + IMG_TANGYUAN_MAIN + '" alt="汤圆">' +
+                    '</div>' +
+                    '<div class="popup-title">🎉 芝麻汤圆都喜欢你！🎉</div>' +
+                    '<div class="popup-message">你是它们共同最喜欢的铲屎官~</div>' +
+                    '<div class="popup-btns"><button class="popup-btn popup-btn-primary close-btn">好幸福！</button></div>';
+                overlay.appendChild(dialog);
+                dialog.querySelector('.close-btn').addEventListener('click', function() { closePopup(overlay); });
+                overlay.addEventListener('click', function(e) { if (e.target === overlay) closePopup(overlay); });
+                setTimeout(function() { if (overlay.parentNode) closePopup(overlay); }, 5000);
+            }
+
+            function showSesameBitePopup() {
+                const overlay = createOverlay();
+                const dialog = document.createElement('div');
+                dialog.className = 'popup-dialog';
+                dialog.innerHTML =
+                    '<img class="popup-cat-img" src="' + IMG_SESAME_BITE + '" alt="芝麻咬人">' +
+                    '<div class="popup-title">😾 芝麻生气了！</div>' +
+                    '<div class="popup-message">芝麻咬了你一口！<br>（看来它不喜欢被一直拍屁股）</div>' +
+                    '<div class="popup-btns"><button class="popup-btn popup-btn-primary close-btn">我错了...</button></div>';
+                overlay.appendChild(dialog);
+                dialog.querySelector('.close-btn').addEventListener('click', function() { closePopup(overlay); });
+                overlay.addEventListener('click', function(e) { if (e.target === overlay) closePopup(overlay); });
+                setTimeout(function() { if (overlay.parentNode) closePopup(overlay); }, 4000);
+            }
+
+            function showResetConfirmPopup() {
+                const overlay = createOverlay();
+                const dialog = document.createElement('div');
+                dialog.className = 'popup-dialog';
+                dialog.innerHTML =
+                    '<div class="popup-title">🔄 重新开始</div>' +
+                    '<div class="popup-message">确定要重新开始吗？<br>芝麻汤圆会想你的</div>' +
+                    '<div class="popup-btns">' +
+                    '<button class="popup-btn popup-btn-secondary cancel-btn">取消</button>' +
+                    '<button class="popup-btn popup-btn-primary confirm-btn">确定</button>' +
+                    '</div>';
+                overlay.appendChild(dialog);
+                dialog.querySelector('.cancel-btn').addEventListener('click', function() { closePopup(overlay); });
+                dialog.querySelector('.confirm-btn').addEventListener('click', function() {
+                    closePopup(overlay);
+                    doReset();
+                });
+                overlay.addEventListener('click', function(e) { if (e.target === overlay) closePopup(overlay); });
+            }
+
+            // ---------- 图片动画 ----------
+            function animateImage(imageEl, animClass) {
+                imageEl.classList.remove('bounce-anim', 'shake-anim');
+                void imageEl.offsetWidth;
+                imageEl.classList.add(animClass);
+                const duration = animClass === 'bounce-anim' ? 420 : 470;
+                setTimeout(function() { imageEl.classList.remove(animClass); }, duration);
+            }
+
+            // ---------- 提示 ----------
+            function showHint(catKey, message) {
+                const els = getEls(catKey);
+                els.hint.textContent = message;
+                els.hint.classList.remove('fade-in');
+                void els.hint.offsetWidth;
+                els.hint.classList.add('fade-in');
+                clearTimeout(els.hint._timeout);
+                els.hint._timeout = setTimeout(function() {
+                    els.hint.classList.remove('fade-in');
+                    els.hint.textContent = '';
+                }, 2000);
+            }
+
+            // ---------- 拍屁股计数 ----------
+            function handleSesameButt() {
+                sesameButtCount++;
+                saveState();
+                if (sesameButtCount >= 5) {
+                    sesameButtCount = 0;
+                    saveState();
+                    showSesameBitePopup();
+                }
+            }
+
+            function resetSesameButtCount() {
+                if (sesameButtCount > 0) {
+                    sesameButtCount = 0;
+                    saveState();
+                }
+            }
+
+            // ---------- 喂食 ----------
+            window.feed = function(catKey, foodType) {
+                if (isOnCooldown(catKey)) return;
+                setCooldown(catKey);
+                if (catKey === 'sesame') resetSesameButtCount();
+
+                const els = getEls(catKey);
+                const effect = getFeedEffect(catKey, foodType);
+                const catName = catConfig[catKey].name;
+                if (effect.change > 0) {
+                    updateMood(catKey, effect.change, effect.label);
+                    animateImage(els.image, 'bounce-anim');
+                    showHint(catKey, catName + '喜欢' + effect.name + '~ 🎵');
+                } else {
+                    animateImage(els.image, 'bounce-anim');
+                    showHint(catKey, catName + '吃了' + effect.name + '，但没什么反应~');
+                }
+            };
+
+            // ---------- 抚摸 ----------
+            window.pet = function(catKey, petType) {
+                if (isOnCooldown(catKey)) return;
+                setCooldown(catKey);
+
+                const els = getEls(catKey);
+                const cfg = catConfig[catKey];
+                const effect = cfg.petEffects[petType];
+                const catName = cfg.name;
+                const petNameMap = { head: '摸头', chin: '摸下巴', butt: '拍屁股' };
+                const petName = petNameMap[petType];
+
+                if (catKey === 'sesame' && petType === 'butt') {
+                    handleSesameButt();
+                    animateImage(els.image, 'shake-anim');
+                    const msgs = [
+                        catName + '对' + petName + '没什么感觉...',
+                        catName + '：嗯？不太对劲...',
+                        catName + '歪了歪头，表示不解~',
+                        catName + '不为所动~'
+                    ];
+                    showHint(catKey, msgs[Math.floor(Math.random() * msgs.length)]);
+                    return;
+                }
+
+                if (catKey === 'sesame') resetSesameButtCount();
+
+                if (effect.change > 0) {
+                    updateMood(catKey, effect.change, effect.label);
+                    animateImage(els.image, 'bounce-anim');
+                    const extra = effect.change === 2 ? ' 超开心！！🎉' : ' 开心~ 🎵';
+                    showHint(catKey, catName + '被' + petName + extra);
+                } else {
+                    animateImage(els.image, 'shake-anim');
+                    const msgs = [
+                        catName + '对' + petName + '没什么感觉...',
+                        catName + '：嗯？不太对劲...',
+                        catName + '歪了歪头，表示不解~',
+                        catName + '不为所动~'
+                    ];
+                    showHint(catKey, msgs[Math.floor(Math.random() * msgs.length)]);
+                }
+            };
+
+            // ---------- 重置 ----------
+            function doReset() {
+                moods.sesame = 0;
+                moods.tangyuan = 0;
+                unlockedLevels.sesame = '陌生';
+                unlockedLevels.tangyuan = '陌生';
+                doubleLoveShown = false;
+                sesameButtCount = 0;
+                localStorage.removeItem(STORAGE_KEYS.mood('sesame'));
+                localStorage.removeItem(STORAGE_KEYS.mood('tangyuan'));
+                localStorage.removeItem(STORAGE_KEYS.level('sesame'));
+                localStorage.removeItem(STORAGE_KEYS.level('tangyuan'));
+                localStorage.removeItem(STORAGE_KEYS.doubleLove);
+                localStorage.removeItem(STORAGE_KEYS.buttCount);
+                refreshAllUI();
+                ['sesame', 'tangyuan'].forEach(function(catKey) {
+                    const els = getEls(catKey);
+                    els.moodBadge.classList.remove('pulse');
+                    els.image.classList.remove('bounce-anim', 'shake-anim');
+                    els.hint.textContent = '';
+                    els.hint.classList.remove('fade-in');
+                    els.floatingContainer.innerHTML = '';
+                    clearTimeout(els.hint._timeout);
+                });
+                document.querySelectorAll('.cat-card').forEach(function(card) {
+                    card.style.transform = 'scale(0.97)';
+                    setTimeout(function() { card.style.transform = ''; }, 200);
+                });
+            }
+
+            window.resetAll = function() {
+                showResetConfirmPopup();
+            };
+
+            // ---------- 初始化 ----------
+            function init() {
+                loadState();
+                refreshAllUI();
+                if (moods.sesame >= 100 && moods.tangyuan >= 100 && !doubleLoveShown) {
+                    doubleLoveShown = true;
+                    saveState();
+                    setTimeout(function() { showDoubleLovePopup(); }, 500);
+                }
+                document.getElementById('resetBtn').addEventListener('click', function() {
+                    showResetConfirmPopup();
+                });
+                console.log('🐱 芝麻 & 汤圆 互动小游戏已更新！');
+                console.log('🎨 主题色：浅蓝色');
+                console.log('📊 芝麻：猫条+2 罐头+3 摸下巴+2 | 汤圆：猫条+2 罐头+1');
+                console.log('😾 连续拍芝麻屁股5次触发咬人彩蛋');
+                console.log('🖼️ 芝麻升级弹窗已使用自定义图片');
+            }
+
+            document.addEventListener('keydown', function(e) {
+                const key = e.key.toLowerCase();
+                if (key === '1') window.feed('sesame', 'treat');
+                if (key === '2') window.feed('sesame', 'can');
+                if (key === '3') window.pet('sesame', 'head');
+                if (key === '4') window.pet('sesame', 'chin');
+                if (key === '5') window.pet('sesame', 'butt');
+                if (key === '6') window.feed('tangyuan', 'treat');
+                if (key === '7') window.feed('tangyuan', 'can');
+                if (key === '8') window.pet('tangyuan', 'head');
+                if (key === '9') window.pet('tangyuan', 'chin');
+                if (key === '0') window.pet('tangyuan', 'butt');
+                if (key === 'r') showResetConfirmPopup();
+            });
+
+            document.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
+</body>
+</html>
